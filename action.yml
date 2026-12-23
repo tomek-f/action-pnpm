@@ -9,13 +9,27 @@ inputs:
   SAVE_CACHE:
     default: 'true'
     type: boolean
+  WORKING_DIRECTORY:
+    default: '.'
+    type: string
+  INSTALL:
+    default: 'true'
+    type: boolean
+  REQUIRE_LOCKFILE:
+    default: 'true'
+    type: boolean
 
 runs:
   using: composite
   steps:
+    - name: Disable Husky for the rest of the job
+      run: echo "HUSKY=0" >> "$GITHUB_ENV"
+      shell: bash
     - name: configure npmAuthToken in ~/.npmrc if NPM_READ_TOKEN is provided
       if: ${{ inputs.NPM_READ_TOKEN != '' }}
-      run: echo "//registry.npmjs.org/:_authToken=${{ inputs.NPM_READ_TOKEN }}" > ~/.npmrc
+      env:
+        NPM_READ_TOKEN: ${{ inputs.NPM_READ_TOKEN }}
+      run: echo "//registry.npmjs.org/:_authToken=$NPM_READ_TOKEN" > ~/.npmrc
       shell: bash
     - name: Install pnpm and Node.js
       uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
@@ -23,3 +37,6 @@ runs:
         runtime: node@${{ inputs.NODE_VERSION }}
         cache: true
         save-cache: ${{ inputs.SAVE_CACHE }}
+        working-directory: ${{ inputs.WORKING_DIRECTORY }}
+        install: ${{ inputs.INSTALL }}
+        require-lockfile: ${{ inputs.REQUIRE_LOCKFILE }}
